@@ -1,0 +1,86 @@
+{
+  "profile": {
+    "id": "farmer-ka-1001",
+    "name": "ಶಿವಣ್ಣ",
+    "phone": "+919876543210",
+    "district": "Mysuru",
+    "state": "Karnataka",
+    "farmSizeAcres": 3.5,
+    "primaryCrop": "Tomato",
+    "languageCode": "kn"
+  },
+  "farm": {
+    "farmId": "farm-ka-001",
+    "crop": "Tomato",
+    "village": "Hunsur",
+    "areaAcres": 3.5,
+    "health": {"overall": 82, "soil": 21, "season": 19, "growth": 20, "weather": 22},
+    "weather": {"temperatureC": 27, "condition": "Cloudy with light rain", "rainChance": 65, "humidity": 72},
+    "alerts": [
+      {"id": "alert-1", "title": "Heavy rain watch", "message": "Clear field drainage before this evening.", "severity": "warning"},
+      {"id": "alert-2", "title": "Inspect tomato leaves", "message": "Check lower leaves for early blight symptoms.", "severity": "info"}
+    ],
+    "harvestDays": 16
+  },
+  "market": {
+    "crop": "Tomato",
+    "mandi": "Mysuru APMC",
+    "currentPrice": 1850,
+    "forecastPrice": 1920,
+    "netRealization": 1710,
+    "advice": "Mysuru currently gives the best estimated net realization after transport. Recheck the live quote before dispatch.",
+    "history": [
+      {"label": "Mon", "price": 1640},
+      {"label": "Tue", "price": 1690},
+      {"label": "Wed", "price": 1750},
+      {"label": "Thu", "price": 1730},
+      {"label": "Fri", "price": 1790},
+      {"label": "Sat", "price": 1810},
+      {"label": "Today", "price": 1850}
+    ]
+  },
+  "marketQuotes": [
+    {"id": "quote-1", "crop": "Tomato", "mandi": "Mysuru APMC", "district": "Mysuru", "modalPrice": 1850, "distanceKm": 44.0, "transportCost": 140, "netRealization": 1710, "source": "Karnataka OGD / AGMARKNET sample", "updatedAt": "__SAMPLE_NOW__"},
+    {"id": "quote-2", "crop": "Tomato", "mandi": "Binny Mill APMC", "district": "Bengaluru Rural", "modalPrice": 2030, "distanceKm": 168.0, "transportCost": 390, "netRealization": 1640, "source": "Karnataka OGD / AGMARKNET sample", "updatedAt": "__SAMPLE_NOW__"},
+    {"id": "quote-3", "crop": "Tomato", "mandi": "Belagavi APMC", "district": "Belagavi", "modalPrice": 1900, "distanceKm": 510.0, "transportCost": 720, "netRealization": 1180, "source": "Karnataka OGD / AGMARKNET sample", "updatedAt": "__SAMPLE_NOW__"}
+  ],
+  "weatherAdvisories": [
+    {"id": "weather-1", "district": "Mysuru", "summary": "Thunderstorms with gusty winds are possible this evening. Avoid spraying and secure harvested produce.", "severity": "warning", "validUntil": "__SAMPLE_TOMORROW__", "source": "India Meteorological Department sample", "updatedAt": "__SAMPLE_NOW__"}
+  ],
+  "alerts": [
+    {"id": "pilot-alert-1", "type": "weather", "title": "Thunderstorm advisory", "message": "Avoid pesticide spraying this evening and clear drainage channels.", "severity": "warning", "target": "/farm", "createdAt": "__SAMPLE_NOW__", "source": "IMD sample", "isRead": false, "isStale": false},
+    {"id": "pilot-alert-2", "type": "market", "title": "Tomato price moved up", "message": "Mysuru APMC modal price is ₹1,850/quintal, up 3% from yesterday.", "severity": "info", "target": "/market", "createdAt": "__SAMPLE_NOW__", "source": "Karnataka OGD / AGMARKNET sample", "isRead": false, "isStale": false},
+    {"id": "pilot-alert-3", "type": "task", "title": "Field inspection due", "message": "Inspect lower tomato leaves for early blight before 5 PM.", "severity": "info", "target": "/tasks", "createdAt": "__SAMPLE_TODAY_MORNING__", "source": "KrishiMandal crop plan sample", "isRead": true, "isStale": false}
+  ],
+  "tasks": [
+    {"id": "task-1", "title": "Clear drainage channels", "category": "irrigation", "dueAt": "__SAMPLE_TODAY_AFTERNOON__", "status": "open", "source": "IMD weather advisory sample", "updatedAt": "__SAMPLE_NOW__", "notes": "Prioritize the low-lying north edge."},
+    {"id": "task-2", "title": "Inspect tomato lower leaves", "category": "inspection", "dueAt": "__SAMPLE_TODAY_AFTERNOON__", "status": "open", "source": "Crop calendar sample", "updatedAt": "__SAMPLE_TODAY_MORNING__", "notes": "Take two photos if spots are visible."},
+    {"id": "task-3", "title": "Prepare harvest crates", "category": "harvest", "dueAt": "__SAMPLE_NEXT_WEEK__", "status": "open", "source": "Farm plan sample", "updatedAt": "__SAMPLE_YESTERDAY__", "notes": "Clean and shade crates before use."}
+  ],
+  "schemes": [
+    {"id": "fruits-karnataka", "name": "FRUITS Farmer Registration", "benefit": "Single farmer identity for Karnataka benefits", "eligibility": "Registration recommended", "description": "Keep Aadhaar, RTC and bank details ready. Submission always requires farmer confirmation.", "sourceUrl": "https://fruits.karnataka.gov.in/"},
+    {"id": "pmfby", "name": "PM Fasal Bima Yojana", "benefit": "Notified crop insurance protection", "eligibility": "Check notified crop and season", "description": "Review the district notification and deadline before applying.", "sourceUrl": "https://pmfby.gov.in/"},
+    {"id": "pm-kusum", "name": "PM-KUSUM Solar Pump", "benefit": "Solar irrigation support", "eligibility": "Document check needed", "description": "Eligibility and subsidy vary by component and state implementation.", "sourceUrl": "https://pmkusum.mnre.gov.in/"}
+  ],
+  "diagnosis": {
+    "disease": "Possible early blight",
+    "severity": "Medium",
+    "confidence": 0.74,
+    "treatments": [
+      "Remove badly affected leaves and keep them away from the field.",
+      "Avoid overhead irrigation and improve air movement between plants.",
+      "Consult a local expert before applying any fungicide."
+    ],
+    "imageQuality": "Good",
+    "safetyWarning": "Do not mix or apply chemicals without checking the Karnataka label recommendation and pre-harvest interval.",
+    "requiresExpert": true
+  },
+  "learning": [
+    {"id": "learn-1", "title": "ಟೊಮೇಟೊ ಎಲೆ ರೋಗಗಳ ಗುರುತು", "summary": "ಕನ್ನಡದಲ್ಲಿ ಲಕ್ಷಣಗಳು, ಸುರಕ್ಷಿತ ಪರಿಶೀಲನೆ ಮತ್ತು ತಜ್ಞರನ್ನು ಯಾವಾಗ ಸಂಪರ್ಕಿಸಬೇಕು.", "durationMinutes": 7, "type": "Offline audio", "url": "https://icar.gov.in/"},
+    {"id": "learn-2", "title": "Ragi moisture management", "summary": "A short field lesson for irrigation and rain preparation.", "durationMinutes": 6, "type": "Offline guide", "url": "https://uasbangalore.edu.in/"},
+    {"id": "learn-3", "title": "Compare mandi net returns", "summary": "Use price, distance and transport cost before deciding where to sell.", "durationMinutes": 5, "type": "Lesson", "url": "https://karnataka.data.gov.in/"}
+  ],
+  "expertCases": [
+    {"id": "case-1001", "farmerId": "farmer-ka-1001", "farmerName": "ಶಿವಣ್ಣ", "maskedPhone": "******3210", "category": "crop_disease", "crop": "Tomato", "district": "Mysuru", "summary": "Possible early blight; farmer requested treatment confirmation.", "status": "new", "preferredCallbackAt": "__SAMPLE_TODAY_AFTERNOON__", "createdAt": "__SAMPLE_NOW__", "updatedAt": "__SAMPLE_NOW__", "notes": []}
+  ]
+}
