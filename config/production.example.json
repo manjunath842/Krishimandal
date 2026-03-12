@@ -1,0 +1,8 @@
+{
+  "API_BASE_URL": "https://REPLACE.execute-api.ap-south-1.amazonaws.com/prod",
+  "AMPLIFY_CONFIG": "{\"UserAgent\":\"aws-amplify-cli/2.0\",\"Version\":\"1.0\",\"auth\":{\"plugins\":{\"awsCognitoAuthPlugin\":{\"UserAgent\":\"aws-amplify-cli/0.1.0\",\"Version\":\"0.1.0\",\"IdentityManager\":{\"Default\":{}},\"CognitoUserPool\":{\"Default\":{\"PoolId\":\"ap-south-1_REPLACE\",\"AppClientId\":\"REPLACE\",\"Region\":\"ap-south-1\"}},\"Auth\":{\"Default\":{\"authenticationFlowType\":\"USER_AUTH\",\"usernameAttributes\":[\"PHONE_NUMBER\"],\"signupAttributes\":[\"PHONE_NUMBER\"],\"mfaConfiguration\":\"OFF\",\"mfaTypes\":[],\"verificationMechanisms\":[\"PHONE_NUMBER\"]}}}}}}",
+  "FIREBASE_PROJECT_ID": "REPLACE",
+  "FIREBASE_APP_ID": "REPLACE",
+  "FIREBASE_API_KEY": "REPLACE",
+  "FIREBASE_MESSAGING_SENDER_ID": "REPLACE"
+}
