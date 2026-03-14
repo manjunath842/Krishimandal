@@ -1,0 +1,378 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: KrishiMandal production MVP serverless backend
+
+Parameters:
+  BudgetEmail:
+    Type: String
+    Default: ""
+    Description: Email for AWS Budget notifications; leave empty to skip.
+  MonthlyBudgetAmount:
+    Type: Number
+    Default: 25
+  BedrockModelId:
+    Type: String
+    Default: ""
+    Description: Bedrock model or inference profile ID; empty uses safe samples.
+  BedrockGuardrailId:
+    Type: String
+    Default: ""
+  BedrockGuardrailVersion:
+    Type: String
+    Default: DRAFT
+  AiDailyQuota:
+    Type: Number
+    Default: 10
+  SarvamApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Sarvam API key for Saaras v3 STT and Bulbul v3 TTS.
+
+Conditions:
+  HasBudgetEmail: !Not [!Equals [!Ref BudgetEmail, ""]]
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [arm64]
+    MemorySize: 512
+    Timeout: 30
+    Tracing: Active
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref AppTable
+        UPLOAD_BUCKET: !Ref UploadBucket
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        BEDROCK_GUARDRAIL_ID: !Ref BedrockGuardrailId
+        BEDROCK_GUARDRAIL_VERSION: !Ref BedrockGuardrailVersion
+        AI_DAILY_QUOTA: !Ref AiDailyQuota
+        SARVAM_API_KEY: !Ref SarvamApiKey
+
+Resources:
+  ProductionApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub "${AWS::StackName}-api"
+      StageName: prod
+      EndpointConfiguration: REGIONAL
+      TracingEnabled: true
+      MethodSettings:
+        - ResourcePath: "/*"
+          HttpMethod: "*"
+          ThrottlingBurstLimit: 20
+          ThrottlingRateLimit: 10
+          LoggingLevel: ERROR
+          MetricsEnabled: true
+      Auth:
+        DefaultAuthorizer: CognitoAuthorizer
+        Authorizers:
+          CognitoAuthorizer:
+            UserPoolArn: !GetAtt UserPool.Arn
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-api"
+      CodeUri: src/
+      Handler: app.handler
+      ReservedConcurrentExecutions: 5
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AppTable
+        - S3CrudPolicy:
+            BucketName: !Ref UploadBucket
+        - Statement:
+            - Effect: Allow
+              Action: textract:DetectDocumentText
+              Resource: "*"
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:ApplyGuardrail
+              Resource: "*"
+      Events:
+        Dashboard:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/dashboard, Method: get}
+        Farm:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: "/v1/farms/{id}", Method: get}
+        Mandi:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/mandi-prices, Method: get}
+        Schemes:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/schemes/matches, Method: get}
+        Learning:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/learning, Method: get}
+        GetProfile:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/profile, Method: get}
+        PutProfile:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/profile, Method: put}
+        Presign:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/uploads/presign, Method: post}
+        Diagnose:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/diagnoses, Method: post}
+        Assistant:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/assistant/messages, Method: post}
+        Copilot:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/copilot/messages, Method: post}
+        SpeechTranscription:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/speech/transcriptions, Method: post}
+        SpeechSynthesis:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/speech/synthesis, Method: post}
+        Alerts:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/alerts, Method: get}
+        AlertPatch:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: "/v1/alerts/{id}", Method: patch}
+        Tasks:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/tasks, Method: get}
+        TaskPost:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/tasks, Method: post}
+        TaskPatch:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: "/v1/tasks/{id}", Method: patch}
+        Devices:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/devices, Method: post}
+        Feedback:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/feedback, Method: post}
+        ExpertCasePost:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/expert-cases, Method: post}
+        ExpertCaseGet:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: "/v1/expert-cases/{id}", Method: get}
+        ContentSync:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/content/sync, Method: get}
+        ExpertCases:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/expert/cases, Method: get}
+        ExpertCasePatch:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: "/v1/expert/cases/{id}", Method: patch}
+        ExpertCaseNotes:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: "/v1/expert/cases/{id}/notes", Method: post}
+        SchemeApplication:
+          Type: Api
+          Properties: {RestApiId: !Ref ProductionApi, Path: /v1/scheme-applications, Method: post}
+
+  ScheduledContentSyncFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-content-sync"
+      CodeUri: src/
+      Handler: sync.handler
+      ReservedConcurrentExecutions: 1
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AppTable
+      Events:
+        EveryHour:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(1 hour)
+            Description: Refresh Karnataka mandi/weather cache and derive pilot alerts.
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-api"
+      RetentionInDays: 7
+
+  AutoConfirmFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-auto-confirm"
+      CodeUri: src/
+      Handler: auto_confirm.handler
+      MemorySize: 128
+      Timeout: 5
+
+  AutoConfirmLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-auto-confirm"
+      RetentionInDays: 7
+
+  AllowCognitoInvoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref AutoConfirmFunction
+      Principal: cognito-idp.amazonaws.com
+      SourceArn: !GetAtt UserPool.Arn
+
+  CognitoSmsRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cognito-idp.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId: krishimandal-cognito-sms
+      Policies:
+        - PolicyName: PublishCognitoSms
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: sns:Publish
+                Resource: "*"
+
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub "${AWS::StackName}-farmers"
+      UserPoolTier: ESSENTIALS
+      UsernameAttributes: [phone_number]
+      AutoVerifiedAttributes: [phone_number]
+      MfaConfiguration: "OFF"
+      Policies:
+        SignInPolicy:
+          AllowedFirstAuthFactors: [SMS_OTP]
+      Schema:
+        - Name: phone_number
+          AttributeDataType: String
+          Mutable: true
+          Required: true
+      SmsAuthenticationMessage: "Your KrishiMandal code is {####}"
+      SmsConfiguration:
+        SnsCallerArn: !GetAtt CognitoSmsRole.Arn
+        ExternalId: krishimandal-cognito-sms
+      LambdaConfig:
+        PreSignUp: !GetAtt AutoConfirmFunction.Arn
+      UserPoolTags:
+        Application: KrishiMandal
+
+  ExpertGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Expert
+      UserPoolId: !Ref UserPool
+      Description: Agronomists who can view masked expert cases.
+
+  AdminGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: Admin
+      UserPoolId: !Ref UserPool
+      Description: Pilot administrators.
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: krishimandal-flutter
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_AUTH]
+      PreventUserExistenceErrors: ENABLED
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 30
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+
+  AppTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: pk, AttributeType: S}
+        - {AttributeName: sk, AttributeType: S}
+      KeySchema:
+        - {AttributeName: pk, KeyType: HASH}
+        - {AttributeName: sk, KeyType: RANGE}
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - {Key: Application, Value: KrishiMandal}
+
+  UploadBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: DeleteTemporaryUploads
+            Status: Enabled
+            ExpirationInDays: 1
+            AbortIncompleteMultipartUpload: {DaysAfterInitiation: 1}
+      Tags:
+        - {Key: Application, Value: KrishiMandal}
+
+  MonthlyCostBudget:
+    Type: AWS::Budgets::Budget
+    Condition: HasBudgetEmail
+    Properties:
+      Budget:
+        BudgetName: !Sub "${AWS::StackName}-monthly-cost"
+        BudgetLimit: {Amount: !Ref MonthlyBudgetAmount, Unit: USD}
+        BudgetType: COST
+        TimeUnit: MONTHLY
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - {SubscriptionType: EMAIL, Address: !Ref BudgetEmail}
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - {SubscriptionType: EMAIL, Address: !Ref BudgetEmail}
+
+Outputs:
+  ApiBaseUrl:
+    Value: !Sub "https://${ProductionApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/prod"
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  AwsRegion:
+    Value: !Ref AWS::Region
+  UploadBucketName:
+    Value: !Ref UploadBucket
